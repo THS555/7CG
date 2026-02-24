@@ -1,0 +1,12 @@
+    loginWithEmail: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await db.getUserByEmail(input.email);
+        if (!user || user.passwordHash !== input.password) {
+          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Email ou senha incorretos' });
+        }
+        return { success: true, user };
+      }),
